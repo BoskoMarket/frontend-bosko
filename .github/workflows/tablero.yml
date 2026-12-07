@@ -1,0 +1,22 @@
+name: Tablero
+
+on:
+  pull_request:
+  push:
+    branches: [dev,main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar reglas del tablero
+        run: node scripts/board.mjs validate
+      - name: Verificar que los archivos generados están al día
+        run: |
+          node scripts/board.mjs build
+          git diff --exit-code tablero/TABLERO.md tablero/index.html || \
+            (echo "Ejecuta 'node scripts/board.mjs build' y sube los cambios." && exit 1)
